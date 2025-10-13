@@ -4,7 +4,9 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - 3000:3000
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8001
     develop:
       watch:
         - path: ./package.json
@@ -16,15 +18,33 @@ services:
         - path: .
           target: /app
           action: sync
-    environment:
-      - DB_URL=REMOVED
-  mongodb:
-    image: mongo
-    restart: always
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     ports:
-      - "27017:27017"
+      - "8001:8001"
+    environment:
+      - CHROMA_URL=http://chromadb:8000
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
     volumes:
-      - mongo_data:/data/db
+      - ./backend:/app
+    depends_on:
+      - chromadb
+
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./chroma_data:/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/chroma
+      - ALLOW_RESET=TRUE
 
 volumes:
-  mongo_data:
+  chroma_data:
