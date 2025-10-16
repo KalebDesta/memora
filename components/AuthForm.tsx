@@ -17,6 +17,7 @@ const AuthForm = ({ type }: Props) => {
   const router = useRouter();
   const handleSubmit = (formData: FormData) => {
     console.log("submitting");
+    router.replace("/");
   };
   const [isPending, startTransition] = useTransition();
 
