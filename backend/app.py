@@ -1,9 +1,12 @@
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from pydantic import BaseModel
 from langchain.vectorstores import Chroma
 from langchain.embeddings import OpenAIEmbeddings
-
+from langchain_openai import ChatOpenAI
+load_dotenv()
 app = FastAPI()
+
 
 # Initialize Chroma connection
 chroma = Chroma(
